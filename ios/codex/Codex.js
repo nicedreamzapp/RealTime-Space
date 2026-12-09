@@ -498,9 +498,27 @@
           ctx.strokeStyle = 'rgba(120,200,255,0.10)'; ctx.lineWidth = 1; ctx.stroke();
         }
 
-        // deep-space rim markers (direction only — they're far beyond the planets)
-        for (const o of deep) {
-          const p = o.mesh.position; const ang = Math.atan2(p.z, p.x);
+        // Every label drawn this frame, so later labels can step around earlier ones.
+        const placed = [];
+        const hits = (b) => placed.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
+        const box = (x, y, w, h) => ({ x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 });
+
+        // deep-space rim markers (direction only — they're far beyond the planets).
+        // Markers that point almost the same way are fanned apart along the rim, so their
+        // "?" / "???" labels never stack into one "????" smear (12/8 audit, portrait top).
+        const rim = deep.map(o => ({ o, ang: Math.atan2(o.mesh.position.z, o.mesh.position.x) }))
+          .sort((a, b) => a.ang - b.ang);
+        const MIN_GAP = 0.2; // radians, about 80 canvas px at the rim
+        if (rim.length > 1 && rim.length * MIN_GAP < Math.PI * 2) {
+          for (let pass = 0; pass < 8; pass++) {
+            for (let i = 0; i < rim.length; i++) {
+              const a = rim[i], b = rim[(i + 1) % rim.length];
+              const gap = b.ang - a.ang + (i === rim.length - 1 ? Math.PI * 2 : 0);
+              if (gap < MIN_GAP) { const push = (MIN_GAP - gap) / 2; a.ang -= push; b.ang += push; }
+            }
+          }
+        }
+        for (const { o, ang } of rim) {
           const rx = cx + Math.cos(ang) * (chartR + 34), ry = cy + Math.sin(ang) * (chartR + 34);
           const data = window.SpaceData.getData(o.name) || {};
           const got = this.scanned.has(o.name.toLowerCase());
@@ -508,10 +526,18 @@
           ctx.fillStyle = got ? (data.color || '#c9f') : 'rgba(160,180,210,0.45)';
           ctx.font = '30px -apple-system'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(got ? icon : '?', rx, ry);
+          placed.push(box(rx, ry, 30, 32));
           ctx.fillStyle = got ? 'rgba(220,235,255,0.9)' : 'rgba(160,180,210,0.5)';
           ctx.font = '600 17px -apple-system';
           const short = got ? o.name : '???';
-          ctx.fillText(short, rx, ry + 26);
+          // Name goes under the icon; if that spot is taken (a long discovered name next door)
+          // try above it. Keep it inside the canvas so edge names aren't cut off.
+          const tw = ctx.measureText(short).width;
+          const lx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, rx));
+          let ly = ry + 26;
+          if (hits(box(lx, ly, tw, 20)) && !hits(box(lx, ry - 26, tw, 20))) ly = ry - 26;
+          ctx.fillText(short, lx, ly);
+          placed.push(box(lx, ly, tw, 20));
           this._mapHits.push({ name: o.name, x: rx, y: ry, r: 30, got });
         }
 
@@ -538,7 +564,13 @@
           // label
           ctx.fillStyle = got || isSun ? 'rgba(225,240,255,0.92)' : 'rgba(150,170,200,0.55)';
           ctx.font = '600 16px -apple-system'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(isSun ? 'Sun' : (got ? o.name : '?'), sx, sy - rad - 12);
+          const label = isSun ? 'Sun' : (got ? o.name : '?');
+          const lw = ctx.measureText(label).width;
+          let ly = sy - rad - 12;
+          // Two planets in nearly the same spot: drop the second label under its dot.
+          if (hits(box(sx, ly, lw, 18)) && !hits(box(sx, sy + rad + 12, lw, 18))) ly = sy + rad + 12;
+          ctx.fillText(label, sx, ly);
+          placed.push(box(sx, ly, lw, 18));
           this._mapHits.push({ name: o.name, x: sx, y: sy, r: Math.max(22, rad + 12), got: got || isSun });
         }
 

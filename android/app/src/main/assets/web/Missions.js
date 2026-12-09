@@ -109,7 +109,8 @@ class Missions {
             if (hit) {
                 this.completed[def.id] = Date.now();
                 this._save();
-                this._toast(`🏆 MISSION COMPLETE — ${def.title}`, true, def.desc);
+                this._toast(`${def.icon} Badge earned · ${def.title}`, true, null, true);
+                if (this.panelOpen) this._renderPanel();
                 console.log(`🏆 Mission complete: ${def.title} (${this._completedCount()}/${this._defs.length})`);
             }
         }
@@ -203,15 +204,39 @@ class Missions {
 
     // ---------- Toasts ----------
 
-    _toast(text, big, sub) {
-        this.toastQueue.push({ text, big, sub });
+    _toast(text, big, sub, confetti) {
+        this.toastQueue.push({ text, big, sub, confetti });
         this._drainToasts();
+    }
+
+    // Light confetti burst from the toast when a badge unlocks. ~26 small CSS pieces, gone in
+    // under 2 s, never blocks a tap, skipped entirely when the phone asks for reduced motion.
+    _confetti() {
+        try {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const box = document.createElement('div');
+            box.className = 'mb-confetti';
+            const colors = ['#ffd86b', '#4fd2ff', '#ffffff', '#ff9f6b', '#b48cff'];
+            for (let i = 0; i < 26; i++) {
+                const p = document.createElement('i');
+                const a = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.5;
+                const d = 70 + Math.random() * 90;
+                p.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+                p.style.setProperty('--dy', `${Math.sin(a) * d * 0.7 + 60}px`);
+                p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 720)}deg`);
+                p.style.background = colors[i % colors.length];
+                p.style.animationDelay = `${Math.random() * 0.12}s`;
+                box.appendChild(p);
+            }
+            document.body.appendChild(box);
+            setTimeout(() => box.remove(), 1900);
+        } catch (e) {}
     }
 
     _drainToasts() {
         if (this.toastActive || this.toastQueue.length === 0) return;
         this.toastActive = true;
-        const { text, big, sub } = this.toastQueue.shift();
+        const { text, big, sub, confetti } = this.toastQueue.shift();
 
         const el = document.createElement('div');
         el.className = 'mission-toast' + (big ? ' mission-toast-big' : '');
@@ -219,6 +244,7 @@ class Missions {
         document.body.appendChild(el);
 
         requestAnimationFrame(() => el.classList.add('mission-toast-show'));
+        if (confetti) this._confetti();
         setTimeout(() => {
             el.classList.remove('mission-toast-show');
             setTimeout(() => {
@@ -226,7 +252,7 @@ class Missions {
                 this.toastActive = false;
                 this._drainToasts();
             }, 450);
-        }, big ? 3600 : 2200);
+        }, confetti ? 2600 : (big ? 3600 : 2200));
 
         // Haptic on the iOS side if available
         if (big && window.webkit?.messageHandlers?.iosHandler) {
@@ -243,6 +269,8 @@ class Missions {
                 position: absolute;
                 top: 120px;
                 left: 50%;
+                width: max-content;
+                max-width: calc(100vw - 32px);
                 transform: translateX(-50%) translateY(-12px);
                 padding: 10px 22px;
                 border-radius: 12px;
@@ -256,7 +284,7 @@ class Missions {
                 font-weight: 600;
                 letter-spacing: 0.06em;
                 text-align: center;
-                z-index: 300;
+                z-index: 705;
                 opacity: 0;
                 transition: opacity 0.45s ease, transform 0.45s ease;
                 pointer-events: none;
@@ -275,7 +303,7 @@ class Missions {
                 .mission-toast, .mission-toast-show { transform: translateX(-50%); }
             }
             .mb-scrim {
-                position: fixed; inset: 0; z-index: 400;
+                position: fixed; inset: 0; z-index: 700; /* above SCAN (410) and Codex/Guide/Map cards (600) */
                 display: flex; align-items: center; justify-content: center;
                 background: rgba(0, 0, 0, 0.45);
                 opacity: 0; transition: opacity 0.22s ease;
@@ -329,6 +357,15 @@ class Missions {
             .mb-desc { font-size: 11px; color: rgba(255, 255, 255, 0.5); margin-top: 1px; }
             .mb-prog { font-size: 11px; font-weight: 500; color: rgba(120, 220, 255, 0.8); margin-left: 4px; }
             .mb-state { width: 18px; color: #ffd86b; font-weight: 700; text-align: right; }
+            .mb-confetti { position: fixed; left: 50%; top: 140px; width: 0; height: 0;
+                z-index: 706; pointer-events: none; }
+            .mb-confetti i { position: absolute; left: -3px; top: -4px; width: 6px; height: 9px;
+                border-radius: 1px; opacity: 0; animation: mbConfetti 1.5s cubic-bezier(0.15, 0.7, 0.35, 1) forwards; }
+            @keyframes mbConfetti {
+                0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+                70% { opacity: 1; }
+                100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+            }
             .mission-toast-sub {
                 margin-top: 4px;
                 font-size: 11px;

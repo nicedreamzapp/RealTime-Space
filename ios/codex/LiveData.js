@@ -6,14 +6,14 @@
 //
 // Both endpoints are HTTPS with permissive CORS, so they work from the WKWebView.
 //   ISS:        https://api.wheretheiss.at/v1/satellites/25544
-//   Asteroids:  https://api.nasa.gov/neo/rest/v1/feed  (NASA NeoWs, personal api.nasa.gov key)
+//   Asteroids:  NASA NeoWs (api.nasa.gov) through our own proxy, so no API key ships in the app:
+//               https://hq.nicedreamzwholesale.com/rts/neo?date=YYYY-MM-DD (VPS /opt/rts-neo-proxy)
 
 (function () {
   'use strict';
 
   const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
-  const NEO_URL = 'https://api.nasa.gov/neo/rest/v1/feed';
-  const NASA_KEY = 'MRMjXemYylfzVcgrZodu5wY87T9iItdpvNXGEzio'; // Matt's api.nasa.gov key (1,000 req/hr)
+  const NEO_URL = 'https://hq.nicedreamzwholesale.com/rts/neo';
 
   const LUNAR_KM = 384400; // 1 lunar distance, for "how many Moons away"
 
@@ -82,7 +82,7 @@
       this._render();
       const results = await Promise.allSettled([
         this._getJSON(ISS_URL),
-        this._getJSON(`${NEO_URL}?start_date=${this._today()}&end_date=${this._today()}&api_key=${NASA_KEY}`)
+        this._getJSON(`${NEO_URL}?date=${this._today()}`)
       ]);
 
       const [issR, neoR] = results;
