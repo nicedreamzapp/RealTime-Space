@@ -510,7 +510,7 @@
           .sort((a, b) => a.ang - b.ang);
         const MIN_GAP = 0.2; // radians, about 80 canvas px at the rim
         if (rim.length > 1 && rim.length * MIN_GAP < Math.PI * 2) {
-          for (let pass = 0; pass < 8; pass++) {
+          for (let pass = 0; pass < 60; pass++) {
             for (let i = 0; i < rim.length; i++) {
               const a = rim[i], b = rim[(i + 1) % rim.length];
               const gap = b.ang - a.ang + (i === rim.length - 1 ? Math.PI * 2 : 0);

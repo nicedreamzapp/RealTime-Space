@@ -252,7 +252,7 @@ class Missions {
                 this.toastActive = false;
                 this._drainToasts();
             }, 450);
-        }, confetti ? 2600 : (big ? 3600 : 2200));
+        }, big ? 3600 : 2200);
 
         // Haptic on the iOS side if available
         if (big && window.webkit?.messageHandlers?.iosHandler) {
@@ -284,7 +284,7 @@ class Missions {
                 font-weight: 600;
                 letter-spacing: 0.06em;
                 text-align: center;
-                z-index: 705;
+                z-index: 650; /* above SCAN (410) and the side cards (600), under the Missions panel (700) */
                 opacity: 0;
                 transition: opacity 0.45s ease, transform 0.45s ease;
                 pointer-events: none;
@@ -358,7 +358,7 @@ class Missions {
             .mb-prog { font-size: 11px; font-weight: 500; color: rgba(120, 220, 255, 0.8); margin-left: 4px; }
             .mb-state { width: 18px; color: #ffd86b; font-weight: 700; text-align: right; }
             .mb-confetti { position: fixed; left: 50%; top: 140px; width: 0; height: 0;
-                z-index: 706; pointer-events: none; }
+                z-index: 651; pointer-events: none; }
             .mb-confetti i { position: absolute; left: -3px; top: -4px; width: 6px; height: 9px;
                 border-radius: 1px; opacity: 0; animation: mbConfetti 1.5s cubic-bezier(0.15, 0.7, 0.35, 1) forwards; }
             @keyframes mbConfetti {
