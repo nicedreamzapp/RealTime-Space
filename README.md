@@ -25,13 +25,13 @@ This repo holds both platforms of RealTime Space, cleanly separated:
 
 SwiftUI + `WKWebView` wrapping a Three.js/WebGL solar system renderer. Full source, Xcode project, and textures live in [`ios/`](ios/).
 
-**Status:** ✅ [Live on the App Store](https://apps.apple.com/us/app/realtime-space/id6788646103). Version 1.3.2 (build 23) in the Xcode project.
+**Status:** ✅ [Live on the App Store](https://apps.apple.com/us/app/realtime-space/id6788646103). Version 1.3.9 (build 39) in the Xcode project.
 
 ### 🤖 Android
 
 The Android port — a WebView shell around the same renderer, with all web assets bundled. Source in [`android/`](android/).
 
-**Status:** ✅ [Live on Google Play](https://play.google.com/store/apps/details?id=com.nicedreamz.realtimespace). Version 1.5 (versionCode 9) in [`android/app/build.gradle.kts`](android/app/build.gradle.kts).
+**Status:** ✅ [Live on Google Play](https://play.google.com/store/apps/details?id=com.nicedreamz.realtimespace). Version 1.15 (versionCode 25) in [`android/app/build.gradle.kts`](android/app/build.gradle.kts).
 
 <img src="https://raw.githubusercontent.com/nicedreamzapp/RealTime-Space/4750bdf6b45cf6a6b0ab0362a5ae7f8b0829c23b/assets/readme/s01-rule.svg" width="100%" alt="">
 
